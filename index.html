@@ -303,7 +303,6 @@ a { color: white; text-decoration: none; display: flex; align-items: center; wid
     const step3StorageKey = "step3States_v1273727428e8283232323232_page763263762378722376723772";
     const step4StorageKey = "step4States_v54566665_page55599955";
     const stepsStateKey = "stepsState";
-    const adsStorageKey = "adsOpenedState";
 
     function isStateExpired(savedState) { if(!savedState.timestamp) return true; return Date.now() - savedState.timestamp > STEP_EXPIRY_MS; }
 
@@ -311,9 +310,6 @@ a { color: white; text-decoration: none; display: flex; align-items: center; wid
       const savedState = JSON.parse(localStorage.getItem(stepsStateKey) || "{}");
       const step3State = JSON.parse(localStorage.getItem(step3StorageKey) || "{}");
       const step4State = JSON.parse(localStorage.getItem(step4StorageKey) || "{}");
-      const adsState = JSON.parse(localStorage.getItem(adsStorageKey) || "{}");
-if (adsState.completed) adsOpened = 2;
-
 
       if(isStateExpired(savedState)){
         localStorage.removeItem(stepsStateKey);
@@ -410,39 +406,26 @@ if (adsState.completed) adsOpened = 2;
 
 
     function unlockButtons(){
-  const stepsDone =
-    document.getElementById("step1").classList.contains("completed") &&
-    document.getElementById("step2").classList.contains("completed") &&
-    document.getElementById("step3").classList.contains("completed") &&
-    document.getElementById("step4").classList.contains("completed");
-
-  const adsDone = (adsOpened === 2) || 
-    (JSON.parse(localStorage.getItem(adsStorageKey) || "{}").completed);
-
-  if(stepsDone && adsDone){
-    document.getElementById("finalMessage").innerText = "✅ تم تنفيذ جميع الخطوات بنجاح";
-    document.getElementById("finalMessage").style.color = "lime";
-
-    document.getElementById("btnDownload").classList.add("active");
-    document.getElementById("btnDownload").style.pointerEvents = "auto";
-
-    setTimeout(() => {
-      document.getElementById("btnDownload").scrollIntoView({behavior:"smooth", block:"center"});
-    }, 800);
-
-    if(!document.getElementById("btnGuide")){
-      const guideBtn = document.createElement("a");
-      guideBtn.id = "btnGuide";
-      guideBtn.href = "https://youtu.be/7lC4HYzDJJ4";
-      guideBtn.target = "_blank";
-      guideBtn.className = "btn-guide active";
-      guideBtn.innerText = "❓ إذا واجهت أي مشكلة في التحميل اضغط هنا";
-      document.querySelector(".final-buttons").appendChild(guideBtn);
-      guideBtn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+      const allCompleted=[1,2].every(i=>document.getElementById("step"+i).classList.contains("completed")) &&
+        document.getElementById("step3").classList.contains("completed") &&
+        document.getElementById("step4").classList.contains("completed");
+      if(allCompleted){
+        document.getElementById("finalMessage").innerText="✅ تم تنفيذ كل الخطوات بنجاح";
+        document.getElementById("finalMessage").style.color="lime";
+        document.getElementById("btnDownload").classList.add("active");
+        setTimeout(()=>{ document.getElementById("btnDownload").scrollIntoView({behavior:"smooth", block:"center"}); },800);
+        if(!document.getElementById("btnGuide")){
+          const guideBtn=document.createElement("a");
+          guideBtn.id="btnGuide";
+          guideBtn.href="https://youtu.be/7lC4HYzDJJ4";
+          guideBtn.target="_blank";
+          guideBtn.className="btn-guide active";
+          guideBtn.innerText="❓ إذا واجهت أي مشكلة في التحميل اضغط هنا";
+          document.querySelector(".final-buttons").appendChild(guideBtn);
+          guideBtn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+        }
+      }
     }
-  }
-}
-
 
     function updateProgressBar(){
       let done=0;
@@ -482,140 +465,6 @@ if (adsState.completed) adsOpened = 2;
     downloadBtn.addEventListener("mouseup", ()=> { clearTimeout(pressTimer); });
     downloadBtn.addEventListener("mouseleave", ()=> { clearTimeout(pressTimer); });
 
-
-
-
-
-
-// ================================
-// ✅ زر الإعلانات الاحترافي بدون LocalStorage
-// ================================
-
-const adLinks = [
-  "https://haginsensiblesupervise.com/gh2ryuie?key=68d216a37344a0bebbf250c563755f2c",
-  "https://otieu.com/4/10246373"
-];
-
-let adsOpened = 0;
-
-// إنشاء الزر تلقائيًا
-const adsBtnContainer = document.querySelector(".final-buttons");
-const btnAds = document.createElement("a");
-btnAds.id = "btnAds";
-btnAds.className = "active";
-btnAds.style.display = "none"; // مخفي في البداية
-btnAds.style.padding = "14px 20px";
-btnAds.style.borderRadius = "12px";
-btnAds.style.fontWeight = "bold";
-btnAds.style.fontSize = "16px";
-btnAds.style.textAlign = "center";
-btnAds.style.color = "#fff";
-btnAds.style.background = "linear-gradient(90deg, #6366f1, #8b5cf6)"; // Gradient جذاب
-btnAds.style.boxShadow = "0 4px 12px rgba(0,0,0,0.2), 0 0 20px rgba(139,92,246,0.4) inset";
-btnAds.style.transition = "0.3s ease, box-shadow 0.6s ease, transform 0.3s ease";
-btnAds.style.cursor = "pointer";
-btnAds.style.position = "relative";
-btnAds.innerHTML = `🔒 يجب فتح إعلانين لفتح روابط التحميل (0/2) <span style="position:absolute; right:12px; animation: bounce 1s infinite;">➡️</span>`;
-adsBtnContainer.prepend(btnAds);
-
-// Spinner
-const spinner = document.createElement("span");
-spinner.style.display = "none";
-spinner.style.width = "18px";
-spinner.style.height = "18px";
-spinner.style.border = "3px solid #fff";
-spinner.style.borderTop = "3px solid transparent";
-spinner.style.borderRadius = "50%";
-spinner.style.marginLeft = "10px";
-spinner.style.verticalAlign = "middle";
-spinner.style.animation = "spin 1s linear infinite";
-btnAds.appendChild(spinner);
-
-// keyframes
-const style = document.createElement("style");
-style.innerHTML = `
-@keyframes spin {0% {transform: rotate(0deg);} 100% {transform: rotate(360deg);}}
-@keyframes bounce {0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
-`;
-document.head.appendChild(style);
-
-// ================================
-// ✅ التحقق من إظهار الزر بعد إتمام الأربع خطوات
-// ================================
-function checkStepsForAdsButton() {
-  const allCompleted =
-    document.getElementById("step1").classList.contains("completed") &&
-    document.getElementById("step2").classList.contains("completed") &&
-    document.getElementById("step3").classList.contains("completed") &&
-    document.getElementById("step4").classList.contains("completed");
-
-  if (allCompleted) {
-    btnAds.style.display = "block";
-    setTimeout(() => {
-      btnAds.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 300);
-    clearInterval(adsStepsWatcher);
-  }
-}
-const adsStepsWatcher = setInterval(checkStepsForAdsButton, 500);
-
-// ================================
-// ✅ الضغط على زر الإعلانات
-// ================================
-btnAds.addEventListener("click", function () {
-  if (adsOpened >= 2) return;
-
-  const allCompleted =
-    document.getElementById("step1").classList.contains("completed") &&
-    document.getElementById("step2").classList.contains("completed") &&
-    document.getElementById("step3").classList.contains("completed") &&
-    document.getElementById("step4").classList.contains("completed");
-
-  if (!allCompleted) {
-    alert("❌ يجب تنفيذ جميع الخطوات أولاً");
-    return;
-  }
-
-  // فتح الإعلان الحالي
-  window.open(adLinks[adsOpened], "_blank");
-
-  // عرض spinner أثناء الانتظار
-  spinner.style.display = "inline-block";
-  btnAds.style.pointerEvents = "none"; // منع الضغط
-  btnAds.style.transform = "scale(0.97)";
-
-  setTimeout(() => {
-    adsOpened++;
-
-    spinner.style.display = "none";
-    btnAds.style.pointerEvents = "auto";
-    btnAds.style.transform = "scale(1)";
-
-    if (adsOpened < 2) {
-      btnAds.innerHTML = `🔓 تم فتح 1/2 إعلان - اضغط هنا لفتح الإعلان الثاني <span style="position:absolute; right:12px; animation: bounce 1s infinite;">➡️</span>`;
-      btnAds.appendChild(spinner);
-    } else {
-      btnAds.style.display = "none"; // اختفاء الزر بعد الإعلانين
-    }
-
-    unlockButtons(); // تفعيل زر التحميل إذا اكتملت كل الشروط
-  }, 6000);
-});
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
   </script>
 </body>
 </html>
